@@ -24,9 +24,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -76,9 +76,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -90,14 +90,14 @@ public class BigramModel {
         String[] vocabulary = new String[MAX_VOCABULARY_SIZE];
         int lastIndex = 0;
         String line;
-        while((line = reader.readLine()) != null) {
+        while ((line = reader.readLine()) != null) {
             String[] tokens = line.split("\\s+");
-            for (String token : tokens){
+            for (String token : tokens) {
                 String norm_token = normalizeWord(token);
-                if(norm_token != null && findIndex(vocabulary, norm_token) == ELEMENT_NOT_FOUND){
+                if (norm_token != null && findIndex(vocabulary, norm_token) == ELEMENT_NOT_FOUND) {
                     vocabulary[lastIndex] = norm_token;
                     lastIndex++;
-                    if (lastIndex >= MAX_VOCABULARY_SIZE){
+                    if (lastIndex >= MAX_VOCABULARY_SIZE) {
                         reader.close();
                         return vocabulary;
                     }
@@ -120,9 +120,9 @@ public class BigramModel {
         BufferedReader reader = new BufferedReader(new FileReader(new File(fileName)));
         String line;
         int[][] bigramCounts = new int[vocabulary.length][vocabulary.length];
-        while((line = reader.readLine()) != null) {
+        while ((line = reader.readLine()) != null) {
             String[] tokens = line.trim().split("\\s+");
-            
+
             String normTokenCurrent = normalizeWord(tokens[0]);
             int indexCurrent = (normTokenCurrent != null) ? findIndex(vocabulary, normTokenCurrent) : ELEMENT_NOT_FOUND;
 
@@ -132,7 +132,7 @@ public class BigramModel {
 
                 if (indexCurrent != ELEMENT_NOT_FOUND && indexNext != ELEMENT_NOT_FOUND)
                     bigramCounts[indexCurrent][indexNext]++;
-                
+
                 indexCurrent = indexNext;
             }
         }
@@ -177,7 +177,7 @@ public class BigramModel {
         mVocabulary = new String[vocabSize];
         mBigramCounts = new int[vocabSize][vocabSize];
         while ((line = vocabReader.readLine()) != null) {
-            String[] parts= line.split(",", 2);
+            String[] parts = line.split(",", 2);
             mVocabulary[Integer.parseInt(parts[0])] = parts[1];
         }
         while ((line = countReader.readLine()) != null) {
@@ -199,14 +199,28 @@ public class BigramModel {
      * $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        String trimmed = sentence.trim();
+        if (trimmed.isEmpty())
+            return true;
+        String[] words = trimmed.split("\\s+");
+        String currentWord = words[0];
+        int currentIndex = findIndex(mVocabulary, currentWord);
+        if (currentIndex == ELEMENT_NOT_FOUND)
+            return false;
+        for (int i = 0; i < words.length - 1; i++) {
+            String nextWord = words[i + 1];
+            int nextIndex = findIndex(mVocabulary, nextWord);
+            if (nextIndex == ELEMENT_NOT_FOUND || mBigramCounts[currentIndex][nextIndex] == 0)
+                return false;
+            currentIndex = nextIndex;
+        }
+        return true;
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
